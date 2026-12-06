@@ -86,6 +86,18 @@ function mark(cx, cy, size, fill, stroke = C.ink, sw = 0) {
   const head = `M${t(42.5, 24)}a${7.5 * k} ${7.5 * k} 0 1 0 ${15 * k} 0a${7.5 * k} ${7.5 * k} 0 1 0 ${-15 * k} 0`;
   return `${sw ? `<path d="${L}" stroke="${stroke}" stroke-width="${5 * k + sw * 2}" fill="none" stroke-linecap="square"/><path d="${body}${head}" fill="${stroke}" stroke="${stroke}" stroke-width="${sw * 2}"/>` : ''}<path d="${L}" stroke="${fill}" stroke-width="${5 * k}" fill="none" stroke-linecap="square"/><path d="${body}${head}" fill="${fill}"/>`;
 }
+
+// A spider dropping on its own silk: the thread leaves the abdomen tip, so the mark hangs head-down
+// and the thread always ends exactly on the body. With anim, thread and spider sway together
+// (the thread starts above the frame, so its top end never shows).
+function hang(x, top, anchorY, size, { fill, stroke = C.ink, sw = 0, ghost = '', thread = C.chrome, tw = 2.4, anim = false }) {
+  const k = size / 100, cy = anchorY + 31 * k;
+  const g = (dx, dy, f, st, w) => `<g transform="rotate(180 ${x + dx} ${cy + dy})">${mark(x + dx, cy + dy, size, f, st, w)}</g>`;
+  const body = `<path d="M${x} ${top}V${(anchorY + 2).toFixed(1)}" stroke="${thread}" stroke-width="${tw}"/>${ghost ? g(-6, 4, ghost) : ''}${g(0, 0, fill, stroke, sw)}`;
+  return anim
+    ? `<g>${body}<animateTransform attributeName="transform" type="translate" values="0 -6;0 8;0 -6" dur="5.5s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>`
+    : body;
+}
 const chromeGrad = (id, dir = 'v') => `<linearGradient id="${id}" x1="0" y1="0" x2="${dir === 'v' ? 0 : 1}" y2="${dir === 'v' ? 1 : 0}">
 <stop offset="0" stop-color="#FFFFFF"/><stop offset=".22" stop-color="#E9EEF4"/><stop offset=".44" stop-color="#9BA5B3"/><stop offset=".5" stop-color="#1B1E26"/><stop offset=".53" stop-color="#3B4352"/><stop offset=".7" stop-color="#A9B3C1"/><stop offset=".86" stop-color="#F4F7FA"/><stop offset="1" stop-color="#7E8796"/></linearGradient>`;
 const iri = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#54E7F2" stop-opacity=".0"/><stop offset=".45" stop-color="#54E7F2" stop-opacity=".35"/><stop offset=".55" stop-color="#E0368C" stop-opacity=".3"/><stop offset="1" stop-color="#D5FF43" stop-opacity="0"/></linearGradient>`;
@@ -129,9 +141,7 @@ function hero() {
   <g>${line('GANGARAJU', b2, `fill="none" stroke="${C.cyan}" stroke-width="3" opacity=".9"`, -9, 6)}${line('GANGARAJU', b2, `fill="url(#ht)" stroke="${C.red}" stroke-width="3"`)}${line('GANGARAJU', b2, `fill="none" stroke="url(#chr)" stroke-width="3"`, 0, 0)}</g>
   <g clip-path="url(#tear)"><rect width="${W}" height="${H}" fill="${C.paper}"/>${halftone(0, b2 - ch, W, ch + 40, 10, (u, v) => 1.2 + 1.4 * u, C.red, 0.28)}${line('GANGARAJU', b2, `fill="none" stroke="${C.ink}" stroke-width="2.2"`, 14, -10)}${line('GANGARAJU', b2, `fill="none" stroke="${C.cyan}" stroke-width="1.6" opacity=".9"`, 8, -6)}</g>
   <path d="${top}" stroke="${C.ink}" stroke-width="3" fill="none"/><path d="M${bot.slice(1)}" stroke="${C.ink}" stroke-width="3" fill="none"/>
-  <g><path d="M${spX} 0V${spY - 40}" stroke="${C.chrome}" stroke-width="2.4"/>
-    <g>${mark(spX - 6, spY + 4, 168, C.cyan)}${mark(spX, spY, 168, C.red, C.ink, 3)}
-    <animateTransform attributeName="transform" type="translate" values="0 -6;0 8;0 -6" dur="5.5s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g></g>
+  ${hang(spX, -40, spY - 52, 168, { fill: C.red, sw: 3, ghost: C.cyan, anim: true })}
   <path d="M${X} ${H - 112}H${W - X}" stroke="${C.chrome}" stroke-width="1.2" opacity=".5"/>
   ${mono('CYBERSECURITY-FOCUSED SOFTWARE BUILDER', X, H - 78, 18, C.paper)}
   ${mono('APPSEC · DETECTION · AI · SYSTEMS · CREATIVE FRONTEND', X, H - 50, 15, C.mute)}
@@ -228,7 +238,7 @@ function earth() {
   </g>
   <clipPath id="pnl"><path d="M700 70H1240V250H930L900 220H700Z"/></clipPath><g clip-path="url(#pnl)">${halftone(700, 70, 540, 180, 12, (u, v) => 1 + 3.4 * v * (1 - u * 0.5), C.ink, 0.35)}</g>
   <path d="${web(700, 420, 170, { spokes: 9, rings: 6, seed: 4 })}" stroke="${C.paper}" stroke-width="1.4" fill="none" opacity=".85"/>
-  ${mark(1100, 160, 150, C.paper, C.ink, 3)}<path d="M1100 70V96" stroke="${C.ink}" stroke-width="3"/>
+  ${hang(1100, 70, 104, 150, { fill: C.paper, sw: 3, thread: C.ink, tw: 3 })}
   ${T('sfx', 'SNAP!', 1076, 380, 76, `fill="${C.lime}" stroke="${C.ink}" stroke-width="3" paint-order="stroke"`, { anchor: 'middle' })}
   ${T('anton', 'EARTH', 40, 214, 150, `fill="${C.ink}"`)}${T('anton', '-6754', 40, 360, 150, `fill="${C.red}" stroke="${C.ink}" stroke-width="3"`)}
   ${mono('A COMIC-UNIVERSE PORTFOLIO · 8 ISSUES', 44, 402, 16, C.ink)}
@@ -291,7 +301,7 @@ function colophon() {
   ${T('sfx', 'TO BE CONTINUED…', 56, 150, 104, `fill="${C.paper}" stroke="${C.ink}" stroke-width="5" paint-order="stroke"`, { track: 2 })}
   ${mono('END OF ISSUE 001 · EARTH-6754', 60, 206, 17, C.ink)}
   ${mono('HARSHITH.QYVERIX.IN', 60, 238, 17, C.ink)}
-  <path d="M1040 0V96" stroke="${C.ink}" stroke-width="3"/>${mark(1040, 160, 150, C.ink, C.paper, 2.5)}
+  ${hang(1040, -10, 104, 150, { fill: C.ink, stroke: C.paper, sw: 2.5, thread: C.ink, tw: 3 })}
   ${barcode(60, H - 50, 180, 26, 2026, C.ink)}`;
   write('profile/colophon.svg', svg(W, H, body, 'To be continued', 'End of issue 001, Earth-6754. harshith.qyverix.in'));
 }
@@ -323,7 +333,7 @@ function linkedin() {
   ${mono('BUILD / BREAK / UNDERSTAND / REBUILD', R, base + 116, 15, C.red, { anchor: 'end' })}
   ${mono('HARSHITH.QYVERIX.IN', 600, base + 116, 15, C.chrome)}
   ${colorBar(600, base + 64, 12)}
-  <path d="M484 0V${base - ch - 6}" stroke="${C.chrome}" stroke-width="2"/>${mark(478, base - ch + 46, 104, C.cyan)}${mark(484, base - ch + 42, 104, C.red, C.ink, 2.5)}
+  ${hang(484, -10, base - ch + 8, 104, { fill: C.red, sw: 2.5, ghost: C.cyan, tw: 2 })}
   ${reg(W - 40, H / 2, 9)}`;
   write('linkedin/linkedin-banner.svg', svg(W, H, body, 'Harshith Gangaraju · LinkedIn banner', 'Chrome wordmark HARSHITH GANGARAJU, printed off-register and torn across, with the Earth-6754 spider mark. CTO at Qyverix, cybersecurity-focused software builder.'));
 }
